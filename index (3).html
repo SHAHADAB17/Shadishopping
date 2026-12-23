@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tannu ki Shadi Shopping</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--plum:#541b47;--gold:#e0b354;--ink:#251b2b;--mute:#6f6475;--line:#e8e1ea;--bg:#f7f5f8;--ok:#1d7a57}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Mukta,system-ui,sans-serif;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+.wrap{max-width:680px;margin:auto;padding:0 14px}
+header{background:var(--plum);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 20px;border-radius:0 0 22px 22px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:1.35rem;line-height:1.2}
+.burger{font-size:1.6rem;width:46px;height:46px;border-radius:12px;background:#ffffff1f;color:#fff;flex:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 10px;text-align:center}
+.stats b{display:block;font-size:1.5rem}.stats span{font-size:.85rem;opacity:.8}
+.bar{height:8px;background:#ffffff33;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);width:0}
+.spent{margin-top:8px;font-size:.95rem}
+input,select{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.tools{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.tools input{grid-column:1/-1}
+h2{font-size:1rem;color:var(--plum);margin:20px 2px 8px}
+.item{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.check{width:30px;height:30px;flex:none;border:2px solid #b9aabd;border-radius:50%;font-weight:700;color:#fff}
+.done .check{background:var(--ok);border-color:var(--ok)}
+.body{flex:1;min-width:0}
+.name{font-size:1.08rem;font-weight:600;overflow-wrap:anywhere}
+.done .name{color:var(--mute)}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;color:var(--mute);font-size:.9rem;margin-top:4px}
+.meta button{padding:6px 10px;border-radius:8px;background:var(--bg);margin-left:6px}
+.meta .del{color:#b3261e}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));background:var(--plum);color:#fff;padding:14px 34px;border-radius:40px;font-weight:700;box-shadow:0 6px 20px #541b4766;white-space:nowrap}
+dialog{border:0;border-radius:18px;padding:18px;width:min(440px,calc(100% - 24px));color:var(--ink)}
+dialog::backdrop{background:#1b0d1999}
+dialog form,#menu{display:grid;gap:10px}
+.main{background:var(--plum);color:#fff;padding:12px;border-radius:12px;font-weight:600}
+.row{text-align:left;padding:13px;border-radius:12px;background:var(--bg)}
+#toast{position:fixed;left:12px;right:12px;bottom:90px;margin:auto;max-width:420px;background:var(--ink);color:#fff;padding:12px;border-radius:12px;text-align:center;display:none;z-index:9}
+.empty{text-align:center;color:var(--mute);padding:40px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top"><h1>Tannu ki Shadi Shopping</h1><button class="burger" aria-label="Menu" onclick="menuBox.showModal()">☰</button></div>
+<div class="stats"><div><b id="sTotal">0</b><span>कुल सामान</span></div><div><b id="sDone">0</b><span>मिल गया</span></div><div><b id="sLeft">0</b><span>बाकी</span></div></div>
+<div class="bar"><i id="bar"></i></div><p class="spent">कुल खर्च: <b id="sSpent">₹0</b></p>
+</div></header>
+<main class="wrap">
+<div class="tools"><input id="search" type="search" placeholder="सामान खोजें">
+<select id="fStatus" aria-label="Status"><option value="">सभी</option><option value="left">बाकी</option><option value="done">मिल गया</option></select>
+<select id="fCat" aria-label="Category"><option value="">सभी category</option></select></div>
+<div id="list"></div>
+</main>
+<button class="fab" onclick="openItem()">+ सामान जोड़ें</button>
+<dialog id="itemBox"><form id="itemForm">
+<h2 id="itemTitle"></h2>
+<input id="iName" required maxlength="300" placeholder="सामान का नाम">
+<select id="iCat" aria-label="Category"></select>
+<input id="iPrice" type="number" min="0" inputmode="decimal" placeholder="Price (₹)">
+<label><input id="iDone" type="checkbox" style="width:auto"> मिल गया</label>
+<button class="main">Save करें</button><button type="button" class="row" onclick="itemBox.close()">Cancel</button>
+</form></dialog>
+<dialog id="menuBox"><div id="menu">
+<button class="row" onclick="makePDF(true)">📤 PDF भेजें (WhatsApp)</button>
+<button class="row" onclick="makePDF(false)">📄 PDF download करें</button>
+<button class="row" onclick="copyText()">📋 List copy करें</button>
+<button class="row" onclick="backup()">💾 Backup download करें</button>
+<button class="row" onclick="restoreInput.click()">📂 Backup import करें</button>
+<button class="row" onclick="menuBox.close()">बंद करें</button>
+<input id="restoreInput" type="file" accept=".json" hidden>
+</div></dialog>
+<div id="toast" role="status"></div>
+<script>
+let shoppingList = [];
+        // ---- Supabase sync ----
+        const SB_URL = 'https://gsvexteiunrodguithqr.supabase.co';
+        const SB_KEY = 'sb_publishable_tKGXUd8CkTaZ91EduvnsFA_CqiL0n_K';
+        const CACHE_KEY = 'tannu_shadi_cloud_cache_v1';
+        const CODE_KEY = 'tannu_shadi_passcode';
+        const MIGRATED_KEY = 'tannu_shadi_uploaded';
+        let synced = [];
+        let saveQueue = Promise.resolve();
+        let pendingSaves = 0;
+        let changeCount = 0;
+
+        const copyList = list => list.map(i => ({ ...i }));
+        const sameItem = (a, b) => ['name', 'category', 'price', 'purchased'].every(k => a[k] === b[k]);
+        const readStore = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+        const writeStore = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+
+        async function sb(path, options = {}) {
+            const res = await fetch(SB_URL + '/rest/v1/' + path, {
+                cache: 'no-store',
+                ...options,
+                headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }
+            });
+            if (!res.ok) throw new Error(res.status);
+            return res.json();
+        }
+
+        async function fetchCloud() {
+            if (pendingSaves) return;
+            const before = changeCount;
+            try {
+                const rows = await sb('tannu_shopping_items?select=*&order=createdAt.desc');
+                if (before !== changeCount) return;
+                shoppingList = rows;
+                synced = copyList(rows);
+                writeStore(CACHE_KEY, JSON.stringify(rows));
+                renderItems();
+            } catch (e) {
+                showToast('Internet check करें — list load नहीं हुई');
+            }
+        }
+
+        function loadData() {
+            try { shoppingList = JSON.parse(readStore(CACHE_KEY)) || []; } catch (e) { shoppingList = []; }
+            synced = copyList(shoppingList);
+            fetchCloud();
+        }
+
+        // Sends only what changed, so two people editing different items do not overwrite each other
+        function saveData() {
+            const old = new Map(synced.map(i => [i.id, i]));
+            const ids = new Set(shoppingList.map(i => i.id));
+            const upsert = copyList(shoppingList.filter(i => !old.has(i.id) || !sameItem(i, old.get(i.id))));
+            const remove = synced.filter(i => !ids.has(i.id)).map(i => i.id);
+            if (!upsert.length && !remove.length) return Promise.resolve(true);
+
+            const code = readStore(CODE_KEY) || (prompt('बदलाव करने के लिए passcode डालें') || '').trim().toLowerCase();
+            if (!code) {
+                shoppingList = copyList(synced);
+                setTimeout(() => { renderItems(); showToast('Save नहीं हुआ — passcode चाहिए'); });
+                return Promise.resolve(false);
+            }
+            writeStore(CODE_KEY, code);
+            synced = copyList(shoppingList);
+            changeCount++;
+            pendingSaves++;
+
+            const result = saveQueue.then(async () => {
+                let ok = false, message = 'Save नहीं हुआ — internet check करें';
+                try {
+                    ok = await sb('rpc/tannu_save_items', {
+                        method: 'POST',
+                        body: JSON.stringify({ p_code: code, p_upsert: upsert, p_delete: remove })
+                    });
+                    if (!ok) { writeStore(CODE_KEY, null); message = 'गलत passcode — save नहीं हुआ'; }
+                } catch (e) {}
+                pendingSaves--;
+                if (ok) {
+                    writeStore(CACHE_KEY, JSON.stringify(synced));
+                } else {
+                    await fetchCloud();
+                    setTimeout(() => showToast(message), 50);
+                }
+                return ok;
+            });
+            saveQueue = result;
+            return result;
+        }
+
+
+const $ = id => document.getElementById(id);
+const CATS = ['Kapde / Outfits','Jewellery','Gifts & Shagun','Decoration','Footwear & Accessories','Others'];
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const inr = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+let editId = null, toastTimer;
+function showToast(m) {
+  const t = $('toast'); (document.querySelector('dialog[open]') || document.body).append(t);
+  t.textContent = m; t.style.display = 'block';
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.display = 'none', 2800);
+}
+const groups = list => [...new Set([...CATS, ...list.map(i => i.category)])]
+  .map(c => [c, list.filter(i => i.category === c)]).filter(g => g[1].length);
+
+function renderItems() {
+  const done = shoppingList.filter(i => i.purchased);
+  $('sTotal').textContent = shoppingList.length;
+  $('sDone').textContent = done.length;
+  $('sLeft').textContent = shoppingList.length - done.length;
+  $('sSpent').textContent = inr(done.reduce((s, i) => s + Number(i.price), 0));
+  $('bar').style.width = (shoppingList.length ? done.length / shoppingList.length * 100 : 0) + '%';
+  const q = $('search').value.trim().toLowerCase(), st = $('fStatus').value, cat = $('fCat').value;
+  const shown = shoppingList.filter(i => i.name.toLowerCase().includes(q) && (!cat || i.category === cat)
+    && (!st || i.purchased === (st === 'done')));
+  $('list').innerHTML = groups(shown).map(([c, items]) => `<h2>${esc(c)} (${items.length})</h2>` + items.map(i => `
+    <div class="item ${i.purchased ? 'done' : ''}">
+      <button class="check" aria-label="मिल गया" onclick="toggle('${i.id}')">${i.purchased ? '✓' : ''}</button>
+      <div class="body"><div class="name">${esc(i.name)}</div>
+      <div class="meta"><span>${i.price > 0 ? inr(i.price) : ''}</span>
+      <span><button onclick="openItem('${i.id}')">Edit</button><button class="del" onclick="removeItem('${i.id}')">Delete</button></span></div></div>
+    </div>`).join('')).join('') || '<p class="empty">कोई सामान नहीं मिला</p>';
+}
+const commit = msg => { const p = saveData(); renderItems(); p.then(ok => ok && showToast(msg)); };
+function toggle(id) {
+  const i = shoppingList.find(x => x.id === id);
+  if (!i.purchased && !(i.price > 0)) return openItem(id, true);
+  i.purchased = !i.purchased; commit('Update हो गया');
+}
+function openItem(id, markDone) {
+  const i = shoppingList.find(x => x.id === id);
+  editId = i ? id : null;
+  $('itemTitle').textContent = i ? 'सामान बदलें' : 'नया सामान';
+  $('iName').value = i ? i.name : ''; $('iCat').value = i ? i.category : CATS[0];
+  $('iPrice').value = i && i.price > 0 ? i.price : ''; $('iDone').checked = !!(markDone || i?.purchased);
+  $('itemBox').showModal();
+}
+$('itemForm').onsubmit = e => {
+  e.preventDefault();
+  const data = { name: $('iName').value.trim(), category: $('iCat').value, price: Math.max(0, Number($('iPrice').value) || 0), purchased: $('iDone').checked };
+  if (!data.name) return;
+  const i = shoppingList.find(x => x.id === editId);
+  if (i) Object.assign(i, data);
+  else shoppingList.unshift({ id: 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), ...data, createdAt: Date.now() });
+  $('itemBox').close(); commit('Save हो गया');
+};
+function removeItem(id) {
+  const i = shoppingList.find(x => x.id === id);
+  if (!confirm(`“${i.name}” delete करें?`)) return;
+  shoppingList = shoppingList.filter(x => x.id !== id); commit('Delete हो गया');
+}
+const today = () => new Date().toISOString().slice(0, 10);
+function download(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+// Pages are drawn on a canvas so that Hindi text renders correctly in the PDF
+function makePDF(share) {
+  if (!window.jspdf) return showToast('PDF के लिए internet check करें');
+  const W = 1240, H = 1754, pages = [];
+  let x, y;
+  const font = (size, bold) => x.font = `${bold ? 700 : 400} ${size}px Mukta, sans-serif`;
+  const page = () => {
+    const c = document.createElement('canvas'); c.width = W; c.height = H; pages.push(c);
+    x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); y = 100;
+  };
+  const wrap = (text, width) => {
+    const lines = ['']; 
+    for (const word of text.split(' ')) {
+      let n = lines.length - 1; const test = (lines[n] + ' ' + word).trim();
+      if (x.measureText(test).width <= width) { lines[n] = test; continue; }
+      if (lines[n]) lines.push('');
+      for (const ch of word) { n = lines.length - 1; if (x.measureText(lines[n] + ch).width > width) lines.push(ch); else lines[n] += ch; }
+    }
+    return lines;
+  };
+  page(); font(48, true); x.fillStyle = '#541b47'; x.fillText('Tannu ki Shadi Shopping', 80, y);
+  font(28); x.fillStyle = '#6f6475';
+  x.fillText(`${today()}   कुल: ${shoppingList.length}   मिल गया: ${shoppingList.filter(i => i.purchased).length}`, 80, y += 50);
+  y += 50;
+  for (const [cat, items] of groups(shoppingList)) {
+    if (y > H - 220) page();
+    font(34, true); x.fillStyle = '#541b47'; x.fillText(cat, 80, y += 30); y += 22;
+    items.forEach((i, n) => {
+      font(30); const lines = wrap(`${n + 1}. ${i.name}`, 780), h = lines.length * 42 + 16;
+      if (y + h > H - 80) page();
+      x.fillStyle = '#251b2b'; lines.forEach((l, k) => x.fillText(l, 80, y + 36 + k * 42));
+      x.textAlign = 'right'; if (i.price > 0) x.fillText(inr(i.price), 1010, y + 36);
+      x.fillStyle = i.purchased ? '#1d7a57' : '#a0521d'; x.fillText(i.purchased ? 'मिल गया' : 'बाकी', 1160, y + 36); x.textAlign = 'left';
+      y += h; x.fillStyle = '#e8e1ea'; x.fillRect(80, y - 6, 1080, 1);
+    });
+  }
+  const pdf = new jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+  pages.forEach((c, n) => { if (n) pdf.addPage(); pdf.addImage(c.toDataURL('image/jpeg', .92), 'JPEG', 0, 0, 210, 297); });
+  const name = `tannu-shopping-list-${today()}.pdf`, blob = pdf.output('blob');
+  const file = new File([blob], name, { type: 'application/pdf' });
+  if (share && navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file] }).catch(e => { if (e.name !== 'AbortError') download(blob, name); });
+  download(blob, name); showToast(share ? 'PDF download हुई, अब उसे WhatsApp पर attach करें' : 'PDF download हो गई');
+}
+function copyText() {
+  const text = groups(shoppingList).map(([c, items]) => `*${c}*\n` + items.map(i => `${i.purchased ? '✅' : '⬜'} ${i.name}`).join('\n')).join('\n\n');
+  navigator.clipboard.writeText(text).then(() => showToast('List copy हो गई'), () => showToast('Copy नहीं हुआ'));
+}
+function backup() { download(new Blob([JSON.stringify(shoppingList, null, 2)], { type: 'application/json' }), `tannu-shadi-shopping-${today()}.json`); }
+// Import adds or updates items and never deletes any
+$('restoreInput').onchange = async e => {
+  try {
+    const rows = JSON.parse(await e.target.files[0].text()).filter(r => r.name && /^[\w-]{1,80}$/.test(r.id));
+    if (!rows.length) throw 0;
+    const map = new Map(shoppingList.map(i => [i.id, i]));
+    rows.forEach(r => map.set(r.id, { id: r.id, name: String(r.name), category: String(r.category || 'Others'), price: Math.max(0, Number(r.price) || 0), purchased: !!r.purchased, createdAt: Number(r.createdAt) || Date.now() }));
+    shoppingList = [...map.values()]; commit('Import हो गया');
+  } catch (err) { showToast('इस file में कोई सामान नहीं मिला'); }
+  e.target.value = '';
+};
+for (const id of ['iCat', 'fCat']) CATS.forEach(c => $(id).add(new Option(c, c)));
+$('search').oninput = $('fStatus').onchange = $('fCat').onchange = renderItems;
+setInterval(() => { if (!document.hidden && !document.querySelector('dialog[open]')) fetchCloud(); }, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchCloud(); });
+loadData(); renderItems();
+</script>
+</body>
+</html>
