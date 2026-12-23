@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tannu's Wedding Shopping</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&family=Amiri&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--royal:#2d2668;--plum:#6d2458;--gold:#d9a93f;--ink:#211c33;--mute:#655f78;--line:#eadfce;--bg:#fbf7f0}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.45 Mukta,system-ui,sans-serif;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+.wrap{max-width:680px;margin:auto;padding:0 14px}
+header{color:#fff;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' fill='none' stroke='%23fff' stroke-opacity='.09'%3E%3Cpath d='M12 12h24v24H12zM24 7l17 17-17 17L7 24z'/%3E%3C/svg%3E"),linear-gradient(135deg,var(--royal),var(--plum));padding:calc(12px + env(safe-area-inset-top)) 0 18px;border-radius:0 0 28px 28px;border-bottom:4px solid var(--gold)}
+.arabic{font:1.3rem Amiri,serif;color:#f6d98f;text-align:center}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px}
+h1{font-size:1.28rem;line-height:1.2}
+.dots{font-size:1.8rem;width:46px;height:46px;border-radius:50%;background:#ffffff22;flex:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 10px;text-align:center}
+.stats div{background:#ffffff1c;border:1px solid #f6d98f55;border-radius:16px 16px 10px 10px;padding:6px}
+.stats b{display:block;font-size:1.6rem}.stats span{font-size:.95rem}
+.spent{display:flex;justify-content:space-between}
+input,select{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--royal)}
+.tools{display:grid;gap:8px;margin-top:14px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px}
+.tabs button{padding:6px;border-radius:10px;font-weight:600;color:var(--mute)}
+.tabs .on{background:var(--royal);color:#fff}
+.group{--c:var(--royal);margin-top:18px}
+.group h2{display:flex;justify-content:space-between;background:var(--c);color:#fff;font-size:1.15rem;padding:8px 14px;border-radius:14px 14px 0 0}
+.item{background:#fff;border:1px solid var(--line);border-left:6px solid var(--c);border-top:0;padding:12px}
+.item:last-child{border-radius:0 0 14px 14px}
+.name{font-size:1.25rem;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.info{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;font-size:1.05rem}
+.info span{background:#f6efe2;border-radius:8px;padding:0 10px}
+.acts{display:flex;align-items:center;gap:8px;margin-top:8px}
+.buy{margin-right:auto;border:2px solid var(--c);color:var(--c);border-radius:30px;padding:5px 16px;font-weight:700}
+.icon{width:40px;height:40px;border-radius:50%;background:#f4f1f8;font-size:1.3rem;line-height:1}
+.icon.del{background:#fbeaea;color:#b3261e;font-size:1.7rem}
+.done{background:#eef2fd}.done .buy{background:#2f55b0;border-color:#2f55b0;color:#fff}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));background:linear-gradient(135deg,var(--royal),var(--plum));color:#fff;border:2px solid var(--gold);padding:12px 36px;border-radius:40px;font-weight:700;white-space:nowrap;box-shadow:0 6px 20px #2d266855}
+dialog{border:0;border-top:6px solid var(--gold);border-radius:20px;padding:18px;width:min(440px,calc(100% - 24px));max-height:90vh;color:var(--ink);background:#fff}
+dialog::backdrop{background:#150f2e99}
+dialog form,#menu,#binBox div{display:grid;gap:10px}
+.chips{display:flex!important;flex-wrap:wrap;gap:6px!important;max-height:132px;overflow:auto}
+.chips button{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:3px 12px;font-size:1rem}
+.main{background:var(--royal);color:#fff;padding:11px;border-radius:12px;font-weight:600}
+.row{text-align:left;padding:12px;border-radius:12px;background:#f6f2ec}
+#toast{position:fixed;left:12px;right:12px;bottom:92px;margin:auto;max-width:420px;background:var(--ink);color:#fff;padding:10px 14px;border-radius:12px;display:none;justify-content:space-between;align-items:center;gap:10px;z-index:9}
+#toast button{color:#f6d98f;font-weight:700}
+.empty{text-align:center;color:var(--mute);padding:34px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p class="arabic" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+<div class="top"><h1>Tannu's Wedding Shopping</h1><button class="dots" aria-label="Menu" onclick="menuBox.showModal()">⋮</button></div>
+<div class="stats"><div><b id="sTotal">0</b><span>Total</span></div><div><b id="sDone">0</b><span>Bought</span></div><div><b id="sLeft">0</b><span>Pending</span></div></div>
+<p class="spent"><span>Total spent</span><b id="sSpent">₹0</b></p>
+</div></header>
+<main class="wrap">
+<div class="tools">
+<div class="tabs" id="tabs"><button data-s="" class="on">All</button><button data-s="left">To buy</button><button data-s="done">Bought</button></div>
+<input id="search" type="search" placeholder="Search items">
+<select id="fCat" aria-label="Category"><option value="">All categories</option></select></div>
+<div id="list"></div>
+</main>
+<button class="fab" onclick="openItem()">+ Add Item</button>
+<dialog id="itemBox"><form id="itemForm">
+<h3 id="itemTitle"></h3>
+<select id="iCat" aria-label="Category"></select>
+<input id="iName" required maxlength="300" placeholder="Item name (type or pick below)" autocomplete="off">
+<div class="chips" id="chips"></div>
+<input id="iQty" maxlength="40" placeholder="Quantity, e.g. 3 or 2 set">
+<input id="iPrice" type="number" min="0" inputmode="decimal" placeholder="Total price (₹)">
+<label><input id="iDone" type="checkbox" style="width:auto"> Bought</label>
+<button class="main">Save</button><button type="button" class="row" onclick="itemBox.close()">Cancel</button>
+</form></dialog>
+<dialog id="menuBox"><div id="menu">
+<button class="row" onclick="openBin()">♻️ Recycle bin</button>
+<button class="row" onclick="makePDF(true)">📤 Share PDF (WhatsApp)</button>
+<button class="row" onclick="makePDF(false)">📄 Download PDF</button>
+<button class="row" onclick="backup()">💾 Download backup</button>
+<button class="row" onclick="restoreInput.click()">📂 Import backup</button>
+<button class="row" onclick="menuBox.close()">Close</button>
+<input id="restoreInput" type="file" accept=".json" hidden>
+</div></dialog>
+<dialog id="binBox"><h3>Recycle bin</h3><div id="bin"></div><button class="main" style="width:100%;margin-top:12px" onclick="binBox.close()">Close</button></dialog>
+<div id="toast" role="status"></div>
+<script>
+const SB_URL = 'https://gsvexteiunrodguithqr.supabase.co';
+const SB_KEY = 'sb_publishable_tKGXUd8CkTaZ91EduvnsFA_CqiL0n_K';
+const CACHE_KEY = 'tannu_shadi_cloud_cache_v1';
+const CATALOG = {
+  'Nikah Essentials': ['Nikah Dress', 'Nikah Dupatta', 'Quran Sharif', 'Ja-namaz', 'Tasbeeh', 'Mehr', 'Nikahnama Folder', 'Chuhare (Dates)', 'Rumal'],
+  'Dulhan (Bride)': ['Bridal Lehenga', 'Gharara / Sharara', 'Shadi Dress', 'Walima Dress', 'Abaya', 'Hijab', 'Namaz Dupatta', 'Suitcase'],
+  'Dulha (Groom)': ['Sherwani', 'Safa / Pagdi', 'Sehra', 'Kurta Pajama', 'Walima Suit', 'Groom Mojari', 'Watch', 'Attar'],
+  'Kapde / Outfits': ['Heavy Saree', 'Fancy Saree', 'Suit Piece', 'Family Nikah Dress', 'Sweater', 'Towel', 'Night Suit'],
+  'Jewellery': ['Gold Set', 'Toda Kangan Set', 'Nath', 'Maang Tikka', 'Jhumar', 'Passa', 'Ring', 'Payal', 'Bichiya', 'Chudi'],
+  'Haldi & Mehndi': ['Haldi Dress', 'Haldi Jewellery Set', 'Mehndi Cones', 'Ubtan', 'Flower Jewellery'],
+  'Footwear & Accessories': ['Mojari', 'Sandals', 'Heels', 'Purse / Clutch', 'Hair Accessories'],
+  'Makeup & Beauty': ['Makeup Kit', 'Perfume', 'Surma / Kajal', 'Cosmetics Box', 'Hair Oil'],
+  'Home & Jahez': ['Bedsheet Set', 'Blanket', 'Razai', 'Dinner Set', 'Cookware', 'Almari', 'Bed', 'Dressing Table'],
+  'Gifts & Shagun': ['Shagun Envelopes', 'Gift Packing', 'Gift Sarees', 'Gift Towels', 'Mithai Boxes'],
+  'Decoration': ['Stage Decoration', 'Flowers', 'Lights', 'Invitation Cards', 'Dry Fruit Trays'],
+  'Others': []
+};
+const CATS = Object.keys(CATALOG);
+const COLORS = ['#2d2668','#8a2458','#1f4e8c','#6d2458','#8a5a00','#9c3d22','#5a3e8e','#0e6478','#7a4a2b','#a12f6c','#4b3f9a','#4a5068'];
+let shoppingList = [], synced = [], binRows = [], editId = null, tab = '', toastTimer;
+let saveQueue = Promise.resolve(), pending = 0, changes = 0;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const inr = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+const copy = list => list.map(i => ({ ...i }));
+const same = (a, b) => ['name', 'category', 'price', 'purchased', 'qty'].every(k => (a[k] ?? '') === (b[k] ?? ''));
+const cache = v => { try { if (v) localStorage.setItem(CACHE_KEY, JSON.stringify(v)); else return JSON.parse(localStorage.getItem(CACHE_KEY)) || []; } catch (e) { return []; } };
+
+async function sb(path, body) {
+  const res = await fetch(SB_URL + '/rest/v1/' + path, { cache: 'no-store', method: body ? 'POST' : 'GET', body: body && JSON.stringify(body), headers: { apikey: SB_KEY, 'Content-Type': 'application/json' } });
+  if (!res.ok) throw new Error(res.status);
+  return res.json();
+}
+async function fetchCloud() {
+  if (pending) return;
+  const before = changes;
+  try {
+    const rows = await sb('tannu_shopping_items?select=*&order=createdAt.desc');
+    if (before !== changes) return;
+    shoppingList = rows; synced = copy(rows); cache(rows); renderItems();
+  } catch (e) { showToast('Could not load. Check your internet.'); }
+}
+// Sends only what changed, so two people editing different items do not overwrite each other
+function saveData() {
+  const old = new Map(synced.map(i => [i.id, i])), ids = new Set(shoppingList.map(i => i.id));
+  const upsert = copy(shoppingList.filter(i => !old.has(i.id) || !same(i, old.get(i.id))));
+  const remove = synced.filter(i => !ids.has(i.id)).map(i => i.id);
+  synced = copy(shoppingList); changes++; pending++;
+  return saveQueue = saveQueue.then(async () => {
+    let ok = false;
+    try { ok = await sb('rpc/tannu_save', { p_upsert: upsert, p_delete: remove }); } catch (e) {}
+    pending--;
+    if (ok) cache(synced);
+    else { await fetchCloud(); showToast('Not saved. Check your internet.'); }
+    return ok;
+  });
+}
+function showToast(msg, label, action) {
+  const t = $('toast'); (document.querySelector('dialog[open]') || document.body).append(t);
+  t.textContent = msg;
+  if (action) { const b = document.createElement('button'); b.textContent = label; b.onclick = () => { t.style.display = 'none'; action(); }; t.append(b); }
+  t.style.display = 'flex';
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.display = 'none', action ? 6000 : 2800);
+}
+const commit = (msg, label, action) => { const p = saveData(); renderItems(); p.then(ok => ok && showToast(msg, label, action)); };
+const groups = list => [...new Set([...CATS, ...list.map(i => i.category)])]
+  .map((c, n) => [c, list.filter(i => i.category === c).sort((a, b) => a.purchased - b.purchased), COLORS[n % COLORS.length]]).filter(g => g[1].length);
+
+function renderItems() {
+  const done = shoppingList.filter(i => i.purchased);
+  $('sTotal').textContent = shoppingList.length;
+  $('sDone').textContent = done.length;
+  $('sLeft').textContent = shoppingList.length - done.length;
+  $('sSpent').textContent = inr(done.reduce((s, i) => s + Number(i.price), 0));
+  const q = $('search').value.trim().toLowerCase(), cat = $('fCat').value;
+  const shown = shoppingList.filter(i => i.name.toLowerCase().includes(q) && (!cat || i.category === cat) && (!tab || i.purchased === (tab === 'done')));
+  $('list').innerHTML = groups(shown).map(([c, items, color]) => `<section class="group" style="--c:${color}"><h2><span>${esc(c)}</span><span>${items.length}</span></h2>` + items.map(i => `
+    <div class="item ${i.purchased ? 'done' : ''}">
+      <div class="name">${esc(i.name)}</div>
+      <div class="info">${i.qty ? `<span>Qty: <b>${esc(i.qty)}</b></span>` : ''}${i.price > 0 ? `<span>${inr(i.price)}</span>` : ''}</div>
+      <div class="acts"><button class="buy" onclick="toggle('${i.id}')">${i.purchased ? '✓ Bought' : 'Mark as bought'}</button>
+      <button class="icon" aria-label="Edit" onclick="openItem('${i.id}')">✎</button>
+      <button class="icon del" aria-label="Delete" onclick="removeItem('${i.id}')">×</button></div>
+    </div>`).join('') + '</section>').join('') || '<p class="empty">No items here yet. Tap “+ Add Item”.</p>';
+}
+// One tap, no form. Editing is only on the pencil button.
+function toggle(id) {
+  const i = shoppingList.find(x => x.id === id);
+  if (!i) return;
+  i.purchased = !i.purchased;
+  commit(i.purchased ? 'Marked as bought' : 'Moved to To buy', 'Undo', () => toggle(id));
+}
+function chips() {
+  const q = $('iName').value.trim().toLowerCase(), have = new Set(shoppingList.map(i => i.name.toLowerCase()));
+  // With nothing typed: this category. While typing: search every category.
+  const found = (q ? CATS : [$('iCat').value]).flatMap(c => (CATALOG[c] || []).map(n => [n, c]))
+    .filter(([n]) => n.toLowerCase().includes(q) && n.toLowerCase() !== q && !have.has(n.toLowerCase()));
+  $('chips').innerHTML = found.map(([n, c]) => `<button type="button" data-n="${esc(n)}" data-c="${esc(c)}">${esc(n)}</button>`).join('');
+}
+$('chips').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $('iName').value = b.dataset.n; $('iCat').value = b.dataset.c; chips(); $('iQty').focus();
+};
+$('iName').oninput = $('iCat').onchange = chips;
+function openItem(id) {
+  const i = shoppingList.find(x => x.id === id);
+  editId = i ? id : null;
+  $('itemTitle').textContent = i ? 'Edit item' : 'Add item';
+  const cat = i ? i.category : $('fCat').value || CATS[0];
+  if (![...$('iCat').options].some(o => o.value === cat)) $('iCat').add(new Option(cat, cat));
+  $('iCat').value = cat;
+  $('iName').value = i ? i.name : ''; $('iQty').value = i?.qty || '';
+  $('iPrice').value = i && i.price > 0 ? i.price : ''; $('iDone').checked = !!i?.purchased;
+  chips(); $('itemBox').showModal();
+}
+$('itemForm').onsubmit = e => {
+  e.preventDefault();
+  const data = { name: $('iName').value.trim(), category: $('iCat').value, qty: $('iQty').value.trim(), price: Math.max(0, Number($('iPrice').value) || 0), purchased: $('iDone').checked };
+  if (!data.name) return;
+  const i = shoppingList.find(x => x.id === editId);
+  if (i) Object.assign(i, data);
+  else shoppingList.unshift({ id: 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), ...data, createdAt: Date.now() });
+  $('itemBox').close(); commit('Saved');
+};
+function removeItem(id) {
+  const i = shoppingList.find(x => x.id === id);
+  if (!i) return;
+  shoppingList = shoppingList.filter(x => x.id !== id);
+  commit('Moved to Recycle bin', 'Undo', () => { shoppingList.unshift(i); commit('Restored'); });
+}
+async function openBin() {
+  $('menuBox').close(); $('bin').innerHTML = '<p class="empty">Loading…</p>'; $('binBox').showModal();
+  try { await saveQueue; binRows = (await sb('tannu_shopping_bin?select=item&order=deleted_at.desc')).map(r => r.item); renderBin(); }
+  catch (e) { $('bin').innerHTML = '<p class="empty">Could not load. Check your internet.</p>'; }
+}
+function renderBin() {
+  $('bin').innerHTML = binRows.map((i, n) => `<div class="row"><div class="name">${esc(i.name)}</div><button class="main" onclick="restore(${n})">Restore</button></div>`).join('') || '<p class="empty">Recycle bin is empty</p>';
+}
+function restore(n) {
+  const [i] = binRows.splice(n, 1);
+  shoppingList = [i, ...shoppingList.filter(x => x.id !== i.id)]; renderBin(); commit('Restored');
+}
+const today = () => new Date().toLocaleDateString('en-CA');
+function download(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+// Pages are drawn on a canvas so that Hindi and Arabic text render correctly in the PDF
+function makePDF(share) {
+  if (!window.jspdf) return showToast('PDF needs internet. Try again.');
+  const W = 1000, H = 1414, pages = [];
+  let x, y;
+  const text = (s, px, py, size, color = '#211c33', bold, align = 'left') => { x.font = `${bold ? 700 : 500} ${size}px Mukta, sans-serif`; x.fillStyle = color; x.textAlign = align; x.fillText(s, px, py); };
+  const box = (px, py, w, h, color) => { x.fillStyle = color; x.fillRect(px, py, w, h); };
+  const page = () => {
+    const c = document.createElement('canvas'); c.width = W; c.height = H; pages.push(c);
+    x = c.getContext('2d'); box(0, 0, W, H, '#fff'); box(0, 0, W, 12, '#d9a93f'); y = 40;
+  };
+  const wrap = (s, width, size) => {
+    x.font = `500 ${size}px Mukta, sans-serif`;
+    const lines = [''];
+    for (const word of String(s).split(' ')) {
+      const last = lines.length - 1, test = (lines[last] + ' ' + word).trim();
+      if (x.measureText(test).width <= width) { lines[last] = test; continue; }
+      if (lines[last]) lines.push('');
+      for (const ch of word) { const n = lines.length - 1; if (x.measureText(lines[n] + ch).width > width) lines.push(ch); else lines[n] += ch; }
+    }
+    return lines;
+  };
+  page();
+  text("Tannu's Wedding Shopping", 500, y + 52, 52, '#2d2668', true, 'center');
+  text(`${today()}  |  Total ${shoppingList.length}  |  Bought ${shoppingList.filter(i => i.purchased).length}`, 500, y + 96, 30, '#655f78', false, 'center');
+  y += 120;
+  for (const [cat, items, color] of groups(shoppingList)) {
+    const header = () => {
+      box(40, y, 920, 58, color);
+      text(cat, 56, y + 41, 36, '#fff', true); text('Qty', 590, y + 41, 30, '#fff', true); text('Price', 805, y + 41, 30, '#fff', true, 'right'); text('Status', 946, y + 41, 30, '#fff', true, 'right');
+      y += 58;
+    };
+    if (y > H - 220) page();
+    header();
+    items.forEach((i, n) => {
+      const name = wrap(i.name, 455, 36), qty = wrap(i.qty || '-', 100, 32);
+      const h = Math.max(name.length, qty.length) * 46 + 22;
+      if (y + h > H - 50) { page(); header(); }
+      if (n % 2) box(40, y, 920, h, '#f8f4ec');
+      text(n + 1, 54, y + 45, 30, '#655f78');
+      name.forEach((l, k) => text(l, 112, y + 45 + k * 46, 36, '#211c33'));
+      qty.forEach((l, k) => text(l, 590, y + 45 + k * 46, 32));
+      text(i.price > 0 ? inr(i.price) : '-', 805, y + 45, 30, '#211c33', false, 'right');
+      text(i.purchased ? '✓ Bought' : 'To buy', 946, y + 45, 26, i.purchased ? '#2f55b0' : '#9c3d22', true, 'right');
+      y += h; box(40, y - 2, 920, 2, '#eadfce');
+    });
+    y += 26;
+  }
+  const pdf = new jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+  pages.forEach((c, n) => { if (n) pdf.addPage(); pdf.addImage(c.toDataURL('image/jpeg', .92), 'JPEG', 0, 0, 210, 297); });
+  const name = `tannu-shopping-list-${today()}.pdf`, blob = pdf.output('blob'), file = new File([blob], name, { type: 'application/pdf' });
+  if (share && navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file] }).catch(e => { if (e.name !== 'AbortError') download(blob, name); });
+  download(blob, name); showToast('PDF downloaded');
+}
+function backup() { download(new Blob([JSON.stringify(shoppingList, null, 2)], { type: 'application/json' }), `tannu-shadi-shopping-${today()}.json`); }
+// Import adds or updates items and never deletes any
+$('restoreInput').onchange = async e => {
+  try {
+    const rows = JSON.parse(await e.target.files[0].text()).filter(r => r.name && /^[\w-]{1,80}$/.test(r.id));
+    if (!rows.length) throw 0;
+    const map = new Map(shoppingList.map(i => [i.id, i]));
+    rows.forEach(r => map.set(r.id, { id: r.id, name: String(r.name), category: String(r.category || 'Others'), qty: String(r.qty || ''), price: Math.max(0, Number(r.price) || 0), purchased: !!r.purchased, createdAt: Number(r.createdAt) || Date.now() }));
+    shoppingList = [...map.values()]; commit('Imported');
+  } catch (err) { showToast('No items found in this file'); }
+  e.target.value = '';
+};
+for (const id of ['iCat', 'fCat']) CATS.forEach(c => $(id).add(new Option(c, c)));
+$('search').oninput = $('fCat').onchange = renderItems;
+$('tabs').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  tab = b.dataset.s;
+  for (const t of $('tabs').children) t.classList.toggle('on', t === b);
+  renderItems();
+};
+setInterval(() => { if (!document.hidden && !document.querySelector('dialog[open]')) fetchCloud(); }, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchCloud(); });
+shoppingList = cache(); synced = copy(shoppingList); renderItems(); fetchCloud();
+</script>
+</body>
+</html>
